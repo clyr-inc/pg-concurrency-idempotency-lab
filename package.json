@@ -1,0 +1,12 @@
+{
+  "name": "pg-concurrency-idempotency-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

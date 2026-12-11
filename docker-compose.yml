@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: labpass
+      POSTGRES_DB: labdb
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d labdb"]
+      interval: 1s
+      timeout: 3s
+      retries: 20
+    networks:
+      - lab_net
+
+  runner:
+    image: node:22-slim
+    working_dir: /work
+    volumes:
+      - ./:/work
+    environment:
+      DATABASE_URL: postgres://lab:labpass@db:5432/labdb
+    depends_on:
+      db:
+        condition: service_healthy
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    command: ["node", "/work/verify.mjs"]
+    networks:
+      - lab_net
+
+networks:
+  lab_net:
+    internal: true
